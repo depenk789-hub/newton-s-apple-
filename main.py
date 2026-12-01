@@ -3,6 +3,11 @@ import pygame
 pygame.init()
 import random
 
+#creating load_high_core function to load the score file
+with open("highscore.txt",'r') as file:
+    return int(file.read().rstrip())
+
+
 #creating a 800 * 800 game window
 screen = pygame.display.set_mode((800, 800))
 
@@ -32,7 +37,9 @@ next_direction = direction
 running = True
 score = 0
 
-move_interval = 160
+#time in miliseconds for a step
+move_interval = 200
+
 last_move = pygame.time.get_ticks()
 
 #initialising pygame font
@@ -88,12 +95,28 @@ while running:
         score += 1
         print("Apple is eaten!")
         
-        #apple does not appear beneath snake right after it is eaten
-        while SNAKE_HEAD.colliderect(APPLE) or APPLE.colliderect(TRUNCK):
-            APPLE.x = random.randint(10, 780) # random x position with minimum of 10 and maximum of 780 inclusive
-            APPLE.y = random.randint(10, 780) # random y position with minimum of 10 and maximum of 780 inclusive   
-    
-    
+        #apple does not appear beneath snake or trunck right after being eaten
+        while True:
+            APPLE.x = random.randint(20, 780)
+            APPLE.y = random.randint(20, 780)
+            
+            #collission between body and apple
+            body_hits = False
+            for segment in body:
+                if APPLE.colliderect(segment):
+                    body_hits = True
+                    break
+            
+            #collission between snake's head and apple
+            head_hits = APPLE.colliderect(SNAKE_HEAD)
+                
+            #collsion between apple and trunck
+            trunck_hits = APPLE.colliderect(TRUNCK)
+            
+            if not (body_hits or trunck_hits or head_hits):
+                break
+            
+                
     #background of the screen                
     screen.fill((230, 240, 220))
     
